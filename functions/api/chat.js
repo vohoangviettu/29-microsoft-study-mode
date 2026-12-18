@@ -1,33 +1,71 @@
-// Stub backend for phase 1: streams a canned tutor reply as SSE.
-// Replaced by the real model call in the next phase; the wire format stays the same.
+// POST /api/chat: builds the tutor prompt, streams the model reply as SSE.
+// Request validation and rate limiting are added in the next phase.
+import { buildSystemPrompt } from './build-prompt.js';
+import { ModelError, streamChat } from './model-adapter.js';
 
-const CANNED_REPLY =
-  "Hi, I'm your study-mode tutor (stub reply). Before we dive in: " +
-  'what are you studying, and how comfortable are you with it?';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const jsonError = (error, code, status) => Response.json({ error, code }, { status });
 
-export async function onRequestPost({ request }) {
+const sse = (payload) => new TextEncoder().encode(`data: ${payload}\n\n`);
+
+export async function onRequestPost({ request, env, streamImpl = streamChat }) {
   let body;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: 'Invalid JSON', code: 'bad_request' }, { status: 400 });
+    return jsonError('Invalid JSON', 'bad_request', 400);
   }
   if (!Array.isArray(body?.messages) || body.messages.length === 0) {
-    return Response.json({ error: 'messages required', code: 'bad_request' }, { status: 400 });
+    return jsonError('messages required', 'bad_request', 400);
+  }
+  if (!env?.GEMINI_API_KEY) {
+    console.error('GEMINI_API_KEY is not configured');
+    return jsonError('The tutor is not available right now.', 'not_configured', 503);
   }
 
-  const encoder = new TextEncoder();
+  const iterator = streamImpl({
+    apiKey: env.GEMINI_API_KEY,
+    model: env.MODEL || DEFAULT_MODEL,
+    system: buildSystemPrompt({ topic: body.topic, level: body.level }),
+    messages: body.messages,
+    signal: request.signal,
+  })[Symbol.asyncIterator]();
+
+  // Pull the first delta before replying so upstream failures get a real HTTP status.
+  let first;
+  try {
+    first = await iterator.next();
+  } catch (err) {
+    if (err instanceof ModelError) {
+      console.error(`model error: ${err.code} ${err.message}`);
+      const message = err.code === 'quota_exhausted'
+        ? 'The tutor is resting for today. Please try again tomorrow.'
+        : err.code === 'blocked'
+          ? 'That message could not be processed. Try rephrasing it.'
+          : 'The tutor is having trouble. Please try again.';
+      return jsonError(message, err.code, err.status);
+    }
+    throw err;
+  }
+
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (payload) => controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
-      for (const word of CANNED_REPLY.split(/(?<= )/)) {
-        send(JSON.stringify({ delta: word }));
-        await sleep(40);
+      try {
+        let step = first;
+        while (!step.done) {
+          controller.enqueue(sse(JSON.stringify({ delta: step.value })));
+          step = await iterator.next();
+        }
+        controller.enqueue(sse('[DONE]'));
+      } catch (err) {
+        console.error(`stream error: ${err.message}`);
+        controller.enqueue(sse(JSON.stringify({ error: 'The reply was interrupted. Please try again.' })));
       }
-      send('[DONE]');
       controller.close();
+    },
+    cancel() {
+      iterator.return?.();
     },
   });
 

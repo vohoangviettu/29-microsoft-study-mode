@@ -15,8 +15,25 @@ npm run dev         # http://localhost:8788
 npm test
 ```
 
-`public/` is the static site (no build step). `functions/api/chat.js` is the Cloudflare Pages Function behind `POST /api/chat` (currently a stub that streams a canned reply).
+`public/` is the static site (no build step). `functions/api/chat.js` is the Cloudflare Pages Function behind `POST /api/chat` (streams Gemini replies).
 
 ## Browser libraries
 
 `public/lib/` holds browser builds of `marked` and `DOMPurify`, copied from `node_modules` by `npm run sync-libs`. Re-run after upgrading either package.
+
+## Configuration
+
+Create `.dev.vars` (git-ignored) for local dev:
+
+```
+GEMINI_API_KEY=your-key
+MODEL=gemini-3.8-flash   # optional; see Google AI free-tier models
+```
+
+In production set the same as Cloudflare Pages secrets/variables (see deployment guide).
+
+## System prompt
+
+`functions/api/system-prompt.js` is generated from `.claude/agents/microsoft-study-mode.md`. After editing the agent file run `npm run sync-prompt`. The web version drops MCP tool references and never shares URLs.
+
+Gemini free-tier content may be used by Google to improve its products; the UI warns users not to enter personal data.

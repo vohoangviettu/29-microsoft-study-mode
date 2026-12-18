@@ -102,6 +102,7 @@
       }
 
       for await (const event of readSse(response)) {
+        if (typeof event.error === 'string') throw new Error(event.error);
         if (typeof event.delta !== 'string') continue;
         reply += event.delta;
         bubble.innerHTML = renderMarkdown(reply);

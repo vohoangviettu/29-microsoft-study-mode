@@ -12,7 +12,7 @@ Decisions (defaults approved): Gemini free tier, `*.pages.dev`, no access code, 
 | Phase | File | Status | Depends on |
 |---|---|---|---|
 | 1 Scaffold + chat UI (stub backend) | phase-01-scaffold-chat-ui.md | done (UI not browser-verified) | - |
-| 2 Gemini adapter + streaming + prompt | phase-02-gemini-streaming.md | pending | 1 |
+| 2 Gemini adapter + streaming + prompt | phase-02-gemini-streaming.md | done (no live API call yet) | 1 |
 | 3 Validation + rate limit + daily cap | phase-03-limits-and-protection.md | pending | 2 |
 | 4 Picker, export, a11y polish | phase-04-picker-export-polish.md | pending | 2 |
 | 5 Deploy + docs | phase-05-deploy-and-docs.md | pending | 3, 4 |
@@ -27,4 +27,4 @@ Phases 3 and 4 touch different files (backend vs frontend) and can run in parall
 - Unit tests pass; deploy steps documented.
 
 ## Open items
-- Exact free Gemini model id and quota: verify at phase 2.
+- Free model id verified from docs (gemini-3.8-flash, stable); quota numbers not found, check rate-limits page + do a live call once a key exists.
