@@ -10,11 +10,24 @@
 <body>
   <header class="app-header">
     <h1>Microsoft Study Mode</h1>
-    <button id="new-chat" type="button">New chat</button>
+    <div class="header-actions">
+      <button id="copy-chat" type="button" class="secondary">Copy transcript</button>
+      <button id="new-chat" type="button" class="secondary">New chat</button>
+    </div>
   </header>
+
+  <div class="toolbar">
+    <label>Topic
+      <select id="topic"><option value="">Any (optional)</option></select>
+    </label>
+    <label>Level
+      <select id="level"><option value="">Not sure (optional)</option></select>
+    </label>
+  </div>
 
   <main>
     <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <p id="status" class="status" role="status"></p>
 
     <form id="chat-form" class="composer" autocomplete="off">
       <label for="input" class="sr-only">Your message</label>
@@ -22,11 +35,11 @@
       <button id="send" type="submit">Send</button>
       <button id="stop" type="button" hidden>Stop</button>
     </form>
-    <p class="notice">Do not enter personal or confidential information.</p>
+    <p class="notice">Do not enter personal or confidential information. Messages are processed by a third-party AI service.</p>
   </main>
 
   <script src="lib/marked.umd.js"></script>
   <script src="lib/purify.min.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -43,6 +43,46 @@ describe('POST /api/chat', () => {
     expect((await onRequestPost({ request: post({ messages: [] }), env })).status).toBe(400);
   });
 
+  it('rejects an unknown topic with 400 before calling the model', async () => {
+    let called = false;
+    const res = await onRequestPost({
+      request: post({ ...msgs, topic: 'nope' }), env, streamImpl: () => { called = true; return ok('x'); },
+    });
+    expect(res.status).toBe(400);
+    expect(called).toBe(false);
+  });
+
+  it('rejects cross-origin requests with 403', async () => {
+    const request = new Request('http://x/api/chat', {
+      method: 'POST', headers: { Origin: 'http://evil.example' }, body: JSON.stringify(msgs),
+    });
+    expect((await onRequestPost({ request, env, streamImpl: () => ok('x') })).status).toBe(403);
+  });
+
+  it('allows same-origin requests', async () => {
+    const request = new Request('http://x/api/chat', {
+      method: 'POST', headers: { Origin: 'http://x' }, body: JSON.stringify(msgs),
+    });
+    expect((await onRequestPost({ request, env, streamImpl: () => ok('x') })).status).toBe(200);
+  });
+
+  it('returns 429 with Retry-After when the IP is over the limit, without calling the model', async () => {
+    const store = new Map();
+    const LIMITS = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+    const limitedEnv = { ...env, LIMITS, RATE_LIMIT_MAX: '1' };
+    const mk = () => new Request('http://x/api/chat', {
+      method: 'POST', headers: { 'CF-Connecting-IP': '9.9.9.9' }, body: JSON.stringify(msgs),
+    });
+    expect((await onRequestPost({ request: mk(), env: limitedEnv, streamImpl: () => ok('x') })).status).toBe(200);
+    let called = false;
+    const res = await onRequestPost({
+      request: mk(), env: limitedEnv, streamImpl: () => { called = true; return ok('x'); },
+    });
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThan(0);
+    expect(called).toBe(false);
+  });
+
   it('returns 503 when the API key is missing', async () => {
     const res = await onRequestPost({ request: post(msgs), env: {} });
     expect(res.status).toBe(503);

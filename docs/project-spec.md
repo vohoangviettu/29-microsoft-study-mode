@@ -39,13 +39,13 @@ Browser (static HTML/JS)  --POST /api/chat (SSE stream)-->  Cloudflare Pages Fun
 ```
 Response: `text/event-stream`, events `data: {"delta":"..."}` and final `data: [DONE]`. Errors: JSON `{error, code}` with 400 (invalid), 429 (rate limit, `Retry-After`), 502 (upstream), 503 (quota exhausted, friendly message).
 
-Limits (configurable): max 20 turns, 2,000 chars/user message, 12,000 chars total, topic/level from allow-list only.
+Limits (configurable): max 40 messages (20 turns), 2,000 chars/user message, 4,000 chars/assistant message, 16,000 chars total, topic/level from allow-list only.
 
 ## 6. System prompt
 Source of truth: body of the agent file, copied into `functions/api/system-prompt.js` at build time (small script or manual sync; one place only). Server appends: `Topic: X. Level: Y.` (allow-listed values) and a rule that tools are unavailable unless docs grounding is on.
 
 ## 7. Abuse and cost protection
-- Per-IP rate limit via Cloudflare rate limiting rule / KV counter (e.g. 20 req/10 min, 100/day).
+- Per-IP rate limit via KV counter (20 req/10 min). A per-IP daily counter was dropped: free KV allows ~1,000 writes/day, and each allowed request writes 2 keys (IP window + global day).
 - Global daily request cap in KV; at cap, return 503 "tutor is resting, try tomorrow".
 - Input caps above; reject non-allow-listed topic/level.
 - CORS locked to the site origin. Optional shared access code (env var) if abuse occurs.

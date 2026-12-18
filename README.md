@@ -37,3 +37,9 @@ In production set the same as Cloudflare Pages secrets/variables (see deployment
 `functions/api/system-prompt.js` is generated from `.claude/agents/microsoft-study-mode.md`. After editing the agent file run `npm run sync-prompt`. The web version drops MCP tool references and never shares URLs.
 
 Gemini free-tier content may be used by Google to improve its products; the UI warns users not to enter personal data.
+
+## Limits
+
+Defaults (override with Pages variables): `RATE_LIMIT_MAX=20` requests per IP per `RATE_LIMIT_WINDOW_SECONDS=600`, `GLOBAL_DAILY_MAX=400` requests per UTC day. Limits use a KV namespace bound as `LIMITS` (local dev: `npm run dev` provides one). Without the binding, limiting is skipped. Cloudflare's free KV plan allows ~1,000 writes/day and each allowed request writes 2 keys, so keep `GLOBAL_DAILY_MAX` at or below 500.
+
+Input limits: 40 messages, 2,000 chars per user message, 4,000 per assistant message, 16,000 total. The browser trims old messages automatically.

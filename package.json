@@ -5,7 +5,7 @@
   "description": "Web chat tutor for Microsoft/Azure study (Socratic study mode)",
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev public --compatibility-date=2024-11-01",
+    "dev": "wrangler pages dev public --kv LIMITS --compatibility-date=2024-11-01",
     "test": "vitest run",
     "sync-libs": "node scripts/sync-browser-libs.js",
     "sync-prompt": "node scripts/sync-system-prompt.js"

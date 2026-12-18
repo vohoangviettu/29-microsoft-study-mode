@@ -13,8 +13,8 @@ Decisions (defaults approved): Gemini free tier, `*.pages.dev`, no access code, 
 |---|---|---|---|
 | 1 Scaffold + chat UI (stub backend) | phase-01-scaffold-chat-ui.md | done (UI not browser-verified) | - |
 | 2 Gemini adapter + streaming + prompt | phase-02-gemini-streaming.md | done (no live API call yet) | 1 |
-| 3 Validation + rate limit + daily cap | phase-03-limits-and-protection.md | pending | 2 |
-| 4 Picker, export, a11y polish | phase-04-picker-export-polish.md | pending | 2 |
+| 3 Validation + rate limit + daily cap | phase-03-limits-and-protection.md | done | 2 |
+| 4 Picker, export, a11y polish | phase-04-picker-export-polish.md | done (UI not browser-verified) | 2 |
 | 5 Deploy + docs | phase-05-deploy-and-docs.md | pending | 3, 4 |
 | 6 Learn doc grounding (optional, deferred) | - | deferred | 5 |
 
