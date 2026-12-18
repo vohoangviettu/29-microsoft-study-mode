@@ -60,7 +60,7 @@ Source of truth: body of the agent file, copied into `functions/api/system-promp
 
 ## 9. Repo layout
 ```
-public/            index.html, app.js, styles.css, vendor/
+public/            index.html, app.js, styles.css, lib/
 functions/api/     chat.js, system-prompt.js, model-adapter.js, limits.js
 docs/              project-spec.md, deployment-guide.md (later)
 wrangler.toml      Pages config + KV binding

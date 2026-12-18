@@ -1,0 +1,18 @@
+{
+  "name": "microsoft-study-mode-chat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web chat tutor for Microsoft/Azure study (Socratic study mode)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --compatibility-date=2024-11-01",
+    "test": "vitest run",
+    "sync-libs": "node scripts/sync-browser-libs.js"
+  },
+  "devDependencies": {
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.86.0"
+  }
+}

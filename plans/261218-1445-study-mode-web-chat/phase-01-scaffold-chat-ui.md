@@ -4,7 +4,7 @@
 Static chat page working end to end against a stub `/api/chat` that streams canned SSE.
 
 ## Files
-Create: `package.json` (vitest, wrangler dev deps), `wrangler.toml`, `.gitignore`, `public/index.html`, `public/app.js`, `public/styles.css`, `public/vendor/` (marked, DOMPurify), `functions/api/chat.js` (stub), `README.md`.
+Create: `package.json` (vitest, wrangler dev deps), `wrangler.toml`, `.gitignore`, `public/index.html`, `public/app.js`, `public/styles.css`, `public/lib/` (marked, DOMPurify), `functions/api/chat.js` (stub), `README.md`.
 
 ## Steps
 1. Init project, `.gitignore` (node_modules, .dev.vars, .wrangler).

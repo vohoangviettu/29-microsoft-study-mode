@@ -11,7 +11,7 @@ Decisions (defaults approved): Gemini free tier, `*.pages.dev`, no access code, 
 
 | Phase | File | Status | Depends on |
 |---|---|---|---|
-| 1 Scaffold + chat UI (stub backend) | phase-01-scaffold-chat-ui.md | pending | - |
+| 1 Scaffold + chat UI (stub backend) | phase-01-scaffold-chat-ui.md | done (UI not browser-verified) | - |
 | 2 Gemini adapter + streaming + prompt | phase-02-gemini-streaming.md | pending | 1 |
 | 3 Validation + rate limit + daily cap | phase-03-limits-and-protection.md | pending | 2 |
 | 4 Picker, export, a11y polish | phase-04-picker-export-polish.md | pending | 2 |
